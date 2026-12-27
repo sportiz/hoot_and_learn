@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Primary Practice</title>
+<meta name="claude:search" content="A practice app for UK primary pupils, Reception to Year 6. Children hear spelling words and write them, answer spoken maths problems, and adults make printable maths, English and reasoning worksheets. Styled like a school exercise book.">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#bfe8ff;--paper:#fff;--ink:#2b1a55;--rule:#b9d0ea;--margin:#d6336c;--go:#6c2bd9;--on:#fff;--ok:#18794e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1828;--paper:#18243a;--ink:#e8eefb;--rule:#31476b;--margin:#f07b8d;--go:#8ab8ff;--on:#0f1828;--ok:#6fd6a4}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1828;--paper:#18243a;--ink:#e8eefb;--rule:#31476b;--margin:#f07b8d;--go:#8ab8ff;--on:#0f1828;--ok:#6fd6a4}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Andika,"Comic Sans MS",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 12px 100px}
+h1{font-size:1.5rem;margin:0 0 12px}
+section{background:var(--paper);border-left:4px solid var(--margin);padding:16px;border-radius:4px}
+button,select,input{font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--go);border-radius:10px;padding:8px 14px;max-width:100%}
+button.main{background:var(--go);color:var(--on);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+canvas{width:100%;height:180px;border:1px solid var(--rule);border-radius:6px;touch-action:none}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--paper);border-top:2px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-radius:0;padding:14px 2px;font-size:.85rem}
+nav button[aria-current="page"]{font-weight:700;color:var(--go);box-shadow:inset 0 4px var(--go)}
+ol li{border-bottom:1px solid var(--rule);padding:14px 0;white-space:pre-line}
+.msg{font-weight:700;min-height:1.6em}
+h1{background:#ffd43b;color:#2b1a55;border-radius:24px;padding:10px 16px;text-align:center}
+section{border:4px solid var(--go);border-radius:24px}
+button{border-radius:999px;box-shadow:0 4px 0 var(--go);cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:none}
+nav button{box-shadow:none}
+.fx{position:fixed;top:-40px;font-size:28px;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fx{display:none}}
+body{background:linear-gradient(#8fd3ff,#e3f6ff 65%,#8ed16f) fixed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:linear-gradient(#0b1230,#27386b 70%,#1f4a2c) fixed}}
+:root[data-theme="dark"] body{background:linear-gradient(#0b1230,#27386b 70%,#1f4a2c) fixed}
+#owl{display:block;margin:0 auto -8px;filter:drop-shadow(0 8px 6px #0005)}
+section,h1{box-shadow:0 12px 24px #0004}
+.eyes{transform-origin:60px 48px;animation:blink 4s infinite}
+@keyframes blink{96%{transform:scaleY(.1)}}
+.talk .beak{transform-origin:60px 63px;animation:chat .25s infinite alternate}
+@keyframes chat{to{transform:scaleY(1.6)}}
+@media (prefers-reduced-motion:reduce){.eyes,.talk .beak{animation:none}}
+@media print{body,:root[data-theme] body{background:#fff!important}#owl{display:none}.fx,:root,:root[data-theme]{--bg:#fff;--paper:#fff;--ink:#000;--rule:#999}nav,h1,.row,.hide{display:none!important}main{padding:0}section{border:0}}
+</style>
+</head>
+<body>
+<main><svg id="owl" viewBox="0 0 120 120" width="130" role="img" aria-label="Friendly owl"><defs><radialGradient id="f" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d99a5b"/><stop offset="1" stop-color="#6b3f22"/></radialGradient></defs><path d="M22 45L24 8L48 24Q60 20 72 24L96 8L98 45Q112 115 60 115T22 45" fill="url(#f)"/><ellipse cx="60" cy="88" rx="27" ry="24" fill="#f3d9ad"/><g class="eyes"><circle cx="43" cy="48" r="18" fill="#fff"/><circle cx="77" cy="48" r="18" fill="#fff"/><circle cx="45" cy="49" r="9" fill="#222"/><circle cx="75" cy="49" r="9" fill="#222"/><circle cx="48" cy="45" r="3" fill="#fff"/><circle cx="78" cy="45" r="3" fill="#fff"/></g><path class="beak" d="M52 63H68L60 78Z" fill="#f59f00"/></svg><h1 id="head"></h1><section id="view"></section></main>
+<nav id="nav"></nav>
+<script>
+const YEARS=['Reception','Year 1','Year 2','Year 3','Year 4','Year 5','Year 6'];
+const WORDS=[
+'cat dog sun hat pig bed cup red the and is it',
+'said friend school where love come some house your they once push',
+'because beautiful children climb every great people water again clothes money Christmas',
+'answer bicycle breathe build busy circle decide early earth heard learn minute',
+'accident believe calendar caught centre different February knowledge library occasion question strength',
+'accommodate apparent available committee curiosity environment government language necessary neighbour rhythm thorough',
+'achieve aggressive ancient conscience controversy embarrass exaggerate mischievous parliament privilege sincerely yacht'].map(s=>s.split(' '));
+const ENGLISH=[
+['What sound does “sun” start with?','Which word rhymes with “cat”: hat or dog?','Write the first letter of your name.','Copy this word: mum','Which is an animal: pig or cup?'],
+['Add a capital letter: tom ran home.','Make “dog” plural.','Add the full stop: I like jam','Add “un” to “happy”. What does it mean?','Write a word that rhymes with “night”.'],
+['Circle the adjective: The red bus stopped.','Join with “because”: I wore a coat. It was cold.','Write “do not” as a contraction.','Change to the past tense: I jump.','Add commas: I bought apples pears and plums.'],
+['Circle the verb: The fox leapt over the log.','Choose “a” or “an”: ___ orange','Add speech marks: Come here, said Dad.','Add a prefix to make the opposite of “agree”.','Write a sentence using “before”.'],
+['Add a fronted adverbial: ___, the owl flew.','Add the apostrophe: the girls bag (one girl)','Circle the pronoun: Sam said he was tired.','Expand the noun phrase: the castle','Correct it: We was late.'],
+['Add a relative clause: My aunt, ___, is a vet.','Write a sentence using the modal verb “might”.','Add brackets: Paris the capital of France is busy.','Turn “pollen” into a sentence with a colon or dash.','Write a synonym for “enormous”.'],
+['Make it passive: The dog chased the ball.','Join with a semi-colon: It was late. We left.','Write a formal version of “find out”.','Circle the subject: Yesterday, the team won.','Use the subjunctive: If I ___ you, I would go.']];
+const TITLES={spell:'🦉 Spelling fun',sheet:'🎨 Worksheets',maths:'🚀 Maths quest',set:'⚙️ Settings'};
+let year=1,tab='spell',word='',q,score=0;
+try{const s=+localStorage.getItem('year');if(localStorage.getItem('year')!==null&&YEARS[s])year=s}catch(e){}
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const mix=a=>[...a].sort(()=>Math.random()-.5);
+function say(t,rate=.95,pitch=1.35){
+ if(!('speechSynthesis' in window)){alertBox('This browser cannot speak. Try Safari or Chrome.');return}
+ const busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=rate;u.pitch=1+(pitch-1)*.3;u.onstart=()=>$('owl').classList.add('talk');u.onend=u.onerror=()=>$('owl').classList.remove('talk');
+ const gb=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-')==='en-GB');const score=v=>(/natural|neural|premium|enhanced/i.test(v.name)?2:0)+(/Martha|Serena|Kate|Sonia|Libby|Female/i.test(v.name)?1:0);let saved='';try{saved=localStorage.getItem('voice')}catch(e){}const v=gb.find(v=>v.name===saved)||gb.sort((a,b)=>score(b)-score(a))[0];if(v)u.voice=v;window.lastUtterance=u;const start=()=>{speechSynthesis.resume();speechSynthesis.speak(u)};if(busy)setTimeout(start,120);else start()}
+function alertBox(t){const m=$('msg');if(m)m.textContent=t}
+function sum(y){
+ const max=[10,20,100,500,5000,50000,100000][y];
+ let ops=['+','−'];if(y>=2)ops.push('×');if(y>=3)ops.push('÷');if(y>=5)ops.push('%');
+ const op=pick(ops);let a=rnd(1,max),b=rnd(1,max);
+ if(op==='+'){if(y<2){a=rnd(1,max-1);b=rnd(1,max-a)}return{t:`${a} + ${b}`,s:`What is ${a} add ${b}?`,a:a+b}}
+ if(op==='−'){if(b>a)[a,b]=[b,a];return{t:`${a} − ${b}`,s:`What is ${a} take away ${b}?`,a:a-b}}
+ if(op==='%'){const p=pick([10,25,50]),n=rnd(1,40)*20;return{t:`${p}% of ${n}`,s:`What is ${p} percent of ${n}?`,a:n*p/100}}
+ const table=y===2?pick([2,5,10]):y===3?pick([2,3,4,5,8,10]):rnd(2,12);
+ const n=y>=5&&op==='×'?rnd(12,99):rnd(1,12);
+ return op==='×'?{t:`${n} × ${table}`,s:`What is ${n} times ${table}?`,a:n*table}:{t:`${n*table} ÷ ${table}`,s:`What is ${n*table} divided by ${table}?`,a:n}}
+function problem(y){
+ const who=pick(['Amira','Jack','Priya','Leo']),x=sum(y),a=rnd(2,[5,10,30,90,400,900,4000][y]),b=rnd(1,a);
+ if(Math.random()<.5)return x;
+ return Math.random()<.5?{s:`${who} has ${a} stickers and gets ${b} more. How many now?`,a:a+b}:{s:`${who} has ${a} grapes and eats ${b}. How many are left?`,a:a-b}}
+function reason(y){
+ const k=rnd(0,2),step=rnd(1,y+2),s=rnd(1,5+y*5);
+ if(k===0)return{t:`Continue the pattern: ${[0,1,2,3].map(i=>s+i*step).join(', ')}, ___`,a:s+4*step};
+ if(k===1){const g=mix(pick([['apple','pear','plum','chair'],['dog','cat','horse','spoon'],['circle','square','triangle','banana'],['red','blue','green','Monday']]));const odd=g.find(w=>['chair','spoon','banana','Monday'].includes(w));return{t:`Odd one out: ${g.join(', ')}`,a:odd}}
+ return{t:`I think of a number, add ${step} and get ${s+step}. What was my number?`,a:s}}
+function makeSheet(){
+ const type=$('type').value,n=year?10:6;let items;
+ if(type==='Maths')items=Array.from({length:n},()=>{const x=sum(year);return{t:x.t+' = ______',a:x.a}});
+ else if(type==='Reasoning')items=Array.from({length:n},()=>reason(year));
+ else items=mix(ENGLISH[year]).map(t=>({t:t+'\n'}));
+ $('out').innerHTML=`<h2>${YEARS[year]} ${type}</h2><p>Name: ______________ Date: ________</p><ol>${items.map(i=>`<li>${i.t}</li>`).join('')}</ol>`+(type==='English'?'':`<details class="hide"><summary>Show answers</summary><p>${items.map((i,x)=>`${x+1}) ${i.a}`).join(', ')}</p></details>`);
+ $('tip').innerHTML='<button onclick="window.print()">🖨️ Print or save as PDF</button>'}
+function pad(){
+ const c=$('pad'),g=c.getContext('2d');c.width=c.clientWidth;c.height=180;
+ const col=v=>getComputedStyle(document.documentElement).getPropertyValue(v);
+ const lines=()=>{g.clearRect(0,0,c.width,180);[55,125,165].forEach((y,i)=>{g.fillStyle=col(i===1?'--margin':'--rule');g.fillRect(0,y,c.width,2)})};
+ lines();let down=false;
+ const at=e=>[e.offsetX,e.offsetY];
+ c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...at(e))};
+ c.onpointermove=e=>{if(!down)return;g.strokeStyle=col('--ink');g.lineWidth=5;g.lineCap='round';g.lineTo(...at(e));g.stroke()};
+ c.onpointerup=c.onpointercancel=()=>down=false;
+ $('clear').onclick=lines;
+ $('trace').onclick=()=>{lines();g.globalAlpha=.3;g.fillStyle=col('--ink');g.font='80px Andika, sans-serif';g.fillText(word,10,125,c.width-20);g.globalAlpha=1}}
+function party(){for(let i=0;i<24;i++){const s=document.createElement('span');s.className='fx';s.setAttribute('aria-hidden','true');s.textContent=pick(['⭐','🎈','🎉','🌈']);s.style.left=rnd(0,92)+'vw';s.style.animationDelay=Math.random()*.6+'s';document.body.append(s);setTimeout(()=>s.remove(),2600)}}
+function check(ok,reveal){const m=$('msg'),cheer=pick(['Woo hoo! You did it!','Super star!','Brilliant! High five!','Wow, amazing work!']);say(ok?cheer:pick(['Oops! Nearly there.','Good try! Have another go.']),1,1.5);if(ok)party();m.textContent=ok?'🌟 '+cheer:'🤔 Not yet. '+reveal;m.style.color=ok?'var(--ok)':'var(--margin)'}
+function newWord(){word=pick(WORDS[year].filter(w=>w!==word));show();say(pick(['Ready? Can you spell','Here comes your word!','Ooh, try this one!'])+' … '+word,.8,1.25)}
+function newSum(){q=problem(year);show();say(pick(['Maths time!','Here we go!','Thinking caps on!'])+' '+q.s)}
+function show(){
+ $('head').textContent=`${TITLES[tab]}, ${YEARS[year]}`;
+ const v=$('view');
+ const input=(mode)=>`<input id="ans" aria-label="Your answer" placeholder="Your answer" inputmode="${mode}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
+ if(tab==='spell'){
+  v.innerHTML=`<p>Listen, then write the word with your finger or type it.</p><div class="row"><button class="main" id="new">New word</button><button id="again">Hear it again</button></div><canvas id="pad" aria-label="Writing lines"></canvas><div class="row"><button id="trace">Trace the word</button><button id="clear">Rub out</button></div><div class="row">${input('text')}<button id="ok">Check spelling</button></div><p class="msg" id="msg" role="status"></p>`;
+  pad();$('new').onclick=newWord;$('again').onclick=()=>word?say(word,.6):newWord();
+  if(!word)$('trace').disabled=true;
+  $('ok').onclick=()=>word&&check($('ans').value.trim().toLowerCase()===word.toLowerCase(),`It is spelt “${word}”.`)}
+ else if(tab==='sheet'){
+  v.innerHTML=`<div class="row"><select id="type" aria-label="Subject"><option>Maths</option><option>English</option><option>Reasoning</option></select><button class="main" id="make">Make worksheet</button></div><div id="out"></div><p class="hide" id="tip"></p>`;$('make').onclick=makeSheet}
+ else if(tab==='maths'){
+  v.innerHTML=`<p>Score: ${score}</p><div class="row"><button class="main" id="new">New problem</button><button id="again">Hear it again</button></div><p>${q?q.s:'Press “New problem” to hear a question.'}</p><div class="row">${input('numeric')}<button id="ok">Check answer</button></div><p class="msg" id="msg" role="status"></p>`;
+  $('new').onclick=newSum;$('again').onclick=()=>q?say(q.s):newSum();
+  $('ok').onclick=()=>{if(!q||q.done||!$('ans').value.trim())return;const ok=+$('ans').value===q.a;if(ok){q.done=true;score++;v.querySelector('p').textContent='Score: '+score}check(ok,'Have another go.')}}
+ else{
+  v.innerHTML=`<label>Class year <select id="yr">${YEARS.map((y,i)=>`<option value="${i}"${i===year?' selected':''}>${y}</option>`).join('')}</select></label><p>This changes the words, sums and worksheets.</p><label>Voice <select id="vo"><option value="">Best available</option></select></label><div class="row"><button id="test">Hear this voice</button></div>`;
+  if('speechSynthesis' in window){speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-')==='en-GB').forEach(x=>$('vo').add(new Option(x.name,x.name)));try{$('vo').value=localStorage.getItem('voice')||''}catch(e){}}
+  $('vo').onchange=e=>{try{localStorage.setItem('voice',e.target.value)}catch(x){}};$('test').onclick=()=>say('Hello! Shall we learn something fun today?');
+  $('yr').onchange=e=>{year=+e.target.value;word='';q=null;score=0;try{localStorage.setItem('year',year)}catch(x){}show()}}}
+$('nav').innerHTML=[['spell','🦉 Spelling'],['sheet','🎨 Sheets'],['maths','🚀 Maths'],['set','⚙️ Settings']].map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');
+function go(k){tab=k;if('speechSynthesis' in window)speechSynthesis.cancel();[...$('nav').children].forEach(b=>b.dataset.k===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));show()}
+$('nav').onclick=e=>e.target.dataset.k&&go(e.target.dataset.k);
+go('spell');
+</script>
+</body>
+</html>
